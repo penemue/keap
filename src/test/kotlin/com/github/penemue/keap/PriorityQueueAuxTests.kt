@@ -129,6 +129,36 @@ class PriorityQueueAuxTests {
     }
 
     @Test
+    fun `growing the queue without gaps makes no comparisons`() {
+        val input = (1..100000).shuffled(Random(1))
+        val growingCmp = CountingComparator<Int>(naturalOrder())
+        val growing = PriorityQueue(growingCmp)
+        val presizedCmp = CountingComparator<Int>(naturalOrder())
+        val presized = PriorityQueue(input.size, presizedCmp)
+        input.forEach {
+            growing.offer(it)
+            presized.offer(it)
+        }
+        assertEquals(presized.capacity, growing.capacity)
+        assertEquals(presizedCmp.count, growingCmp.count)
+        assertEquals((1..100000).toList(), generateSequence { growing.poll() }.toList())
+    }
+
+    @Test
+    fun `growing the queue with gaps keeps it ordered`() {
+        val rnd = Random(1)
+        val keap = PriorityQueue<Int>()
+        val expected = java.util.PriorityQueue<Int>()
+        repeat(100000) {
+            val e = rnd.nextInt(1000)
+            keap.offer(e)
+            expected.offer(e)
+            if (rnd.nextInt(3) == 0) assertEquals(expected.poll(), keap.poll())
+        }
+        assertEquals(generateSequence { expected.poll() }.toList(), generateSequence { keap.poll() }.toList())
+    }
+
+    @Test
     fun `capacity is never less than the minimum`() {
         assertEquals(MIN_CAPACITY, PriorityQueue<Int>().capacity)
         repeat(MIN_CAPACITY - 1) {

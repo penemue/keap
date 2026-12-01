@@ -217,7 +217,13 @@ open class PriorityQueue<T>(
         // do not allocate a new array for the queue if there is enough free space (at least ~25%)
         val newCapacity = max(oldCapacity, count.grownCapacity)
         if (newCapacity > oldCapacity) {
+            val oldHeap = heap
             allocHeap(newCapacity)
+            if (count == nextFree) {
+                q.copyInto(queue)
+                growHeap(oldHeap)
+                return
+            }
         }
         var j = 0
         q.forEach { it?.apply { queue[j++] = this } }
@@ -449,6 +455,25 @@ open class PriorityQueue<T>(
         queue = arrayOfNulls<Any?>(adjustedCapacity) as Array<T?>
         heap = IntArray(queue.size / 2 - 1)
         heapSize = heap.size
+    }
+
+    // with capacities being powers of two, the old tree becomes the leftmost subtree of the new one,
+    // so the minimums are copied rather than recomputed
+    private fun growHeap(oldHeap: IntArray) {
+        heap.fill(NIL)
+        val scale = (heap.size + 1) / (oldHeap.size + 1)
+        var levelStart = 0
+        var levelSize = 1
+        while (levelStart < oldHeap.size) {
+            oldHeap.copyInto(heap, (levelStart + 1) * scale - 1, levelStart, levelStart + levelSize)
+            levelStart += levelSize
+            levelSize *= 2
+        }
+        var i = scale - 1
+        while (i > 0) {
+            i = i.parent
+            heap[i] = oldHeap[0]
+        }
     }
 
     private fun queueLeftChild(parent: Int) = (parent.leftChild - heapSize) * 2
