@@ -201,18 +201,27 @@ class PriorityQueueAuxTests {
     }
 
     @Test
-    fun `random mix of offers and polls completes for PriorityQueue and java#util#PriorityQueue`() {
-        val randomStrings = RandomStrings.randomStringListOfSize(1000000)
+    fun `random mix of offers and polls returns the same elements as java#util#PriorityQueue`() {
+        val randomStrings = randomStringListOfSize(1000000)
+        val expected = java.util.PriorityQueue<String>()
+        val keap = PriorityQueue<String>()
+        fun offer(e: String) {
+            expected.offer(e)
+            keap.offer(e)
+        }
 
-        val jupqCmp = CountingComparator<String>(Comparator(String::compareTo))
-        val jupq = java.util.PriorityQueue<String>(jupqCmp)
-        testQueue(jupq, randomStrings)
-        println("java.util.PriorityQueue did ${jupqCmp.count} comparisons")
-
-        val pqCmp = CountingComparator<String>(Comparator(String::compareTo))
-        val pq = PriorityQueue(pqCmp)
-        testQueue(pq, randomStrings)
-        println("PriorityQueue did ${pqCmp.count} comparisons")
+        val initialSize = 10000
+        repeat(initialSize) { offer(randomStrings[it]) }
+        var i = initialSize
+        while (i < randomStrings.size) {
+            repeat((i % 10) + 1) {
+                if (i < randomStrings.size) offer(randomStrings[i++])
+            }
+            repeat((i % 10) + 1) { assertEquals(expected.poll(), keap.poll()) }
+        }
+        assertEquals(expected.size, keap.size)
+        assertEquals(generateSequence { expected.poll() }.toList(), generateSequence { keap.poll() }.toList())
+        assertTrue(keap.isEmpty())
     }
 
     companion object {
@@ -246,19 +255,6 @@ class PriorityQueueAuxTests {
                 }
                 prev = current
                 current = q.poll()
-            }
-        }
-
-        private fun testQueue(q: Queue<String>, randomStrings: List<String>) {
-            repeat(10000) { q.offer(randomStrings[it]) }
-            var i = q.size
-            while (i < randomStrings.size) {
-                repeat((i % 10) + 1) {
-                    if (i < randomStrings.size) {
-                        q.offer(randomStrings[i++])
-                    }
-                }
-                repeat((i % 10) + 1) { q.poll() }
             }
         }
     }
