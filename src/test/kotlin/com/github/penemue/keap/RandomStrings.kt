@@ -15,14 +15,16 @@
  */
 package com.github.penemue.keap
 
-import java.util.*
 import kotlin.math.abs
+import kotlin.random.Random
 
 internal object RandomStrings {
 
-    private val r = Random()
-
+    /**
+     * Returns the same list for the same [size].
+     */
     fun randomStringListOfSize(size: Int): List<String> {
-        return mutableListOf<String>().apply { repeat(size) { add(abs(r.nextLong()).toString()) } }
+        val r = Random(size.toLong())
+        return List(size) { abs(r.nextLong()).toString() }
     }
 }

@@ -187,14 +187,14 @@ class PriorityQueueAuxTests {
     @Test
     fun `queue filled by offer keeps equal elements in insertion order`() {
         val q = PriorityQueue<StableComparable>()
-        val rnd = Random()
+        val rnd = Random(1)
         repeat(100000) { q.offer(StableComparable(rnd.nextInt(100))) }
         testStability(100000, q)
     }
 
     @Test
     fun `keapified queue keeps equal elements in insertion order`() {
-        val rnd = Random()
+        val rnd = Random(1)
         val rndList = ArrayList<StableComparable>()
         repeat(100000) { rndList.add(StableComparable(rnd.nextInt(100))) }
         testStability(100000, rndList.keapify())
