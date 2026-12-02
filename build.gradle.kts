@@ -86,7 +86,6 @@ jmh {
     jmhVersion.set("1.37")
     jvmArgsPrepend.set(listOf("-Xmx1g", "-Xms1g"))
     duplicateClassesStrategy.set(DuplicatesStrategy.WARN)
-    forceGC.set(true)
 }
 
 dokka {

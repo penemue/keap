@@ -22,7 +22,6 @@ import org.openjdk.jmh.infra.Blackhole
 import java.util.*
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
-import kotlin.math.min
 
 open class KeapQueueRandomBenchmark : RandomBenchmarkBase() {
 
@@ -44,42 +43,34 @@ abstract class RandomBenchmarkBase {
 
     private companion object {
         private const val PRIORITY_QUEUE_SIZE = 10000
+        private const val BATCH_SIZE = 1000
         private const val RANDOM_STRING_COUNT = 1000000
         private val randomStrings: Array<String>
 
         init {
-            val r = Random()
-            @Suppress("UNCHECKED_CAST")
-            randomStrings = (arrayOfNulls<String>(RANDOM_STRING_COUNT) as Array<String>).apply {
-                repeat(RANDOM_STRING_COUNT) {
-                    this[it] = "0000000000${abs(r.nextLong())}"
-                }
-            }
-            shuffleStrings()
-        }
-
-        private fun shuffleStrings() {
-            randomStrings.shuffle()
+            val r = Random(1)
+            randomStrings = Array(RANDOM_STRING_COUNT) { "0000000000${abs(r.nextLong())}" }
         }
     }
 
-    private var queue: Queue<String>? = null
+    private lateinit var queue: Queue<String>
     private var i = 0
+    private var heapifyStart = 0
 
     @Setup
     fun setupBenchmark() {
-        shuffleStrings()
         queue = createQueue(randomStrings.copyOfRange(0, PRIORITY_QUEUE_SIZE).asList())
         i = PRIORITY_QUEUE_SIZE
     }
 
-    @Setup(Level.Invocation)
-    fun setupInvocation() {
-        while (queue!!.size <= PRIORITY_QUEUE_SIZE) {
+    // a batch of poll() or offer() calls starts with a queue of PRIORITY_QUEUE_SIZE elements
+    @Setup(Level.Iteration)
+    fun setupIteration() {
+        while (queue.size < PRIORITY_QUEUE_SIZE) {
             offerRandomValue()
         }
-        while (queue!!.size > PRIORITY_QUEUE_SIZE) {
-            queue!!.poll()
+        while (queue.size > PRIORITY_QUEUE_SIZE) {
+            queue.poll()
         }
     }
 
@@ -89,8 +80,9 @@ abstract class RandomBenchmarkBase {
     @OutputTimeUnit(TimeUnit.MILLISECONDS)
     @Fork(4)
     fun heapify(bh: Blackhole) {
-        val i = min(this.i, RANDOM_STRING_COUNT - PRIORITY_QUEUE_SIZE)
-        bh.consume(createQueue(randomStrings.copyOfRange(i, i + PRIORITY_QUEUE_SIZE).asList()))
+        val start = heapifyStart
+        if (++heapifyStart > RANDOM_STRING_COUNT - PRIORITY_QUEUE_SIZE) heapifyStart = 0
+        bh.consume(createQueue(randomStrings.copyOfRange(start, start + PRIORITY_QUEUE_SIZE).asList()))
     }
 
     @Benchmark
@@ -98,27 +90,33 @@ abstract class RandomBenchmarkBase {
     @Measurement(iterations = 5, time = 1)
     @Fork(4)
     fun peek(bh: Blackhole) {
-        bh.consume(queue!!.peek())
+        bh.consume(queue.peek())
     }
 
     @Benchmark
-    @Warmup(iterations = 5, time = 1)
-    @Measurement(iterations = 5, time = 1)
+    @BenchmarkMode(Mode.SingleShotTime)
+    @Warmup(iterations = 200, batchSize = BATCH_SIZE)
+    @Measurement(iterations = 200, batchSize = BATCH_SIZE)
+    @OperationsPerInvocation(BATCH_SIZE)
+    @OutputTimeUnit(TimeUnit.NANOSECONDS)
     @Fork(4)
     fun poll(bh: Blackhole) {
-        bh.consume(queue!!.poll())
+        bh.consume(queue.poll())
     }
 
     @Benchmark
-    @Warmup(iterations = 5, time = 1)
-    @Measurement(iterations = 5, time = 1)
+    @BenchmarkMode(Mode.SingleShotTime)
+    @Warmup(iterations = 200, batchSize = BATCH_SIZE)
+    @Measurement(iterations = 200, batchSize = BATCH_SIZE)
+    @OperationsPerInvocation(BATCH_SIZE)
+    @OutputTimeUnit(TimeUnit.NANOSECONDS)
     @Fork(4)
     fun offer(bh: Blackhole) {
         bh.consume(offerRandomValue())
     }
 
     private fun offerRandomValue(): Boolean {
-        return queue!!.offer(randomStrings[i]).apply {
+        return queue.offer(randomStrings[i]).apply {
             if (++i == RANDOM_STRING_COUNT) i = 0
         }
     }
