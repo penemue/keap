@@ -47,7 +47,7 @@ kotlin {
 }
 
 spotless {
-    val licenseHeader = rootProject.file("license-header.txt")
+    val licenseHeader = rootProject.file("gradle/license-header.txt")
     kotlin {
         target("src/**/*.kt")
         licenseHeaderFile(licenseHeader)
