@@ -26,6 +26,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
+import java.io.ObjectInputStream
 import java.io.ObjectOutputStream
 import java.util.*
 
@@ -168,6 +169,39 @@ class PriorityQueueAuxTests {
         keap.offer(7)
         assertEquals(comparisons + 1, cmp.count)
         assertEquals((1..7).toList(), generateSequence { keap.poll() }.toList())
+    }
+
+    @Test
+    fun `peek returns the least element after every operation`() {
+        val rnd = Random(1)
+        val keap = PriorityQueue<Int>()
+        val expected = java.util.PriorityQueue<Int>()
+        repeat(100000) {
+            when (rnd.nextInt(20)) {
+                in 0..10 -> rnd.nextInt(1000).let {
+                    keap.offer(it)
+                    expected.offer(it)
+                }
+                in 11..15 -> assertEquals(expected.poll(), keap.poll())
+                in 16..18 -> rnd.nextInt(1000).let { assertEquals(expected.remove(it), keap.remove(it)) }
+                else -> if (rnd.nextInt(100) == 0) {
+                    keap.clear()
+                    expected.clear()
+                }
+            }
+            assertEquals(expected.peek(), keap.peek())
+        }
+    }
+
+    @Test
+    fun `peek returns the least element of a queue built at once`() {
+        val keap = PriorityQueue((1..1000).shuffled(Random(1)))
+        assertEquals(1, keap.peek())
+        assertEquals(1, keap.copyOf().peek())
+        val bytes = ByteArrayOutputStream().also { out -> ObjectOutputStream(out).use { it.writeObject(keap) } }
+        @Suppress("UNCHECKED_CAST")
+        val restored = ObjectInputStream(bytes.toByteArray().inputStream()).use { it.readObject() } as PriorityQueue<Int>
+        assertEquals(1, restored.peek())
     }
 
     @Test

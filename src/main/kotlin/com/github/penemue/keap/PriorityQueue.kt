@@ -102,6 +102,10 @@ open class PriorityQueue<T>(
     @Transient
     private var heapStale = false
 
+    // the element at heap[0], or null if the queue is empty
+    @Transient
+    private var least: T? = null
+
     /**
      * Creates a `PriorityQueue` with the default initial capacity and whose elements
      * are ordered according to the specified comparator.
@@ -141,6 +145,7 @@ open class PriorityQueue<T>(
         nextFree = c.nextFree
         queue copyFrom c.queue
         heap copyFrom c.heap
+        least = c.least
         heapStale = c.heapStale
     }
 
@@ -156,7 +161,7 @@ open class PriorityQueue<T>(
     override fun peek(): T? {
         if (count == 0) return null
         ensureHeap()
-        return queue[heap[0]]
+        return least
     }
 
     override fun poll(): T? {
@@ -242,6 +247,7 @@ open class PriorityQueue<T>(
     override fun clear() {
         queue.fill(null, 0, nextFree)
         heap.fill(NIL)
+        least = null
         heapStale = false
         nextFree = 0
         count = 0
@@ -350,6 +356,7 @@ open class PriorityQueue<T>(
                 heap[j] = min
             }
         }
+        least = elementAt(heap[0])
     }
 
     private fun ensureHeap() {
@@ -391,6 +398,7 @@ open class PriorityQueue<T>(
             updateHeapPath(parent, parentMin, index)
         }
         heap[i] = newMin
+        if (i == 0) least = elementAt(newMin)
     }
 
     // compaction precedes the removal of an element, so that a failed comparison does not lose the element
@@ -476,6 +484,8 @@ open class PriorityQueue<T>(
             heap[i] = oldHeap[0]
         }
     }
+
+    private fun elementAt(i: Int) = if (i == NIL) null else queue[i]
 
     private fun queueLeftChild(parent: Int) = (parent.leftChild - heapSize) * 2
 
