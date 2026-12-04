@@ -159,6 +159,18 @@ class PriorityQueueAuxTests {
     }
 
     @Test
+    fun `offer makes no comparisons above the node whose minimum is unchanged`() {
+        val cmp = CountingComparator<Int>(naturalOrder())
+        val keap = PriorityQueue(8, cmp)
+        (1..6).forEach { keap.offer(it) }
+        val comparisons = cmp.count
+        // 7 starts the last pair and loses to 5 in their common parent, which is not the root
+        keap.offer(7)
+        assertEquals(comparisons + 1, cmp.count)
+        assertEquals((1..7).toList(), generateSequence { keap.poll() }.toList())
+    }
+
+    @Test
     fun `capacity is never less than the minimum`() {
         assertEquals(MIN_CAPACITY, PriorityQueue<Int>().capacity)
         repeat(MIN_CAPACITY - 1) {

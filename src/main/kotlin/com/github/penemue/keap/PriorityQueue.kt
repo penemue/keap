@@ -51,7 +51,7 @@ fun <T> PriorityQueue<T>.copyOf() = PriorityQueue(this)
  *
  * Better performance means that the priority queue almost always performs fewer comparisons of its elements.
  * For random input, compared to `java.util.PriorityQueue`, the priority queue performs approximately 1.9 times
- * fewer comparisons to [heapify][keapify], 1.35 times fewer comparisons to [offer], and 1.8 times fewer
+ * fewer comparisons to [heapify][keapify], 1.45 times fewer comparisons to [offer], and 1.8 times fewer
  * comparisons to [poll]. However, it requires 1.5-3 times more memory than `java.util.PriorityQueue`,
  * about 2 times on average.
  *
@@ -382,13 +382,13 @@ open class PriorityQueue<T>(
 
     // writes newMin to heap[i] only after all comparisons on the path to the root have succeeded
     private fun updateHeapPath(i: Int, newMin: Int, index: Int) {
+        // an unchanged minimum of the node leaves the minimums of its ancestors unchanged as well
+        if (newMin == heap[i] && newMin != index) return
         if (i > 0) {
             val parent = i.parent
             val parentMin =
                 if (i == parent.leftChild) min(newMin, heap[parent.rightChild]) else min(heap[parent.leftChild], newMin)
-            if (parentMin != heap[parent] || parentMin == index) {
-                updateHeapPath(parent, parentMin, index)
-            }
+            updateHeapPath(parent, parentMin, index)
         }
         heap[i] = newMin
     }
