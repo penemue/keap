@@ -143,7 +143,7 @@ open class PriorityQueue<T>(
     constructor(c: PriorityQueue<T>) : this(c.queue.size, c.cmp) {
         count = c.count
         nextFree = c.nextFree
-        queue copyFrom c.queue
+        c.queue.copyInto(queue, endIndex = c.nextFree)
         heap copyFrom c.heap
         least = c.least
         heapStale = c.heapStale
@@ -300,7 +300,7 @@ open class PriorityQueue<T>(
         override fun hasNext(): Boolean {
             checkUnmodified()
             var i = cursor
-            while (nextElement == null && ++i < queue.size) {
+            while (nextElement == null && ++i < nextFree) {
                 nextElement = queue[i]
             }
             cursor = i
@@ -332,7 +332,13 @@ open class PriorityQueue<T>(
         }
     }
 
-    private fun indexOf(element: T) = queue.indexOfFirst { it != null && it == element }
+    private fun indexOf(element: T): Int {
+        for (i in 0 until nextFree) {
+            val e = queue[i]
+            if (e != null && e == element) return i
+        }
+        return NIL
+    }
 
     // every node is visited: removals while the heap is stale can leave empty pairs anywhere in the queue
     private fun heapify() {
@@ -568,7 +574,7 @@ open class PriorityQueue<T>(
         // write out element count
         output.defaultWriteObject()
         // write out all elements
-        queue.forEach { it?.let(output::writeObject) }
+        for (i in 0 until nextFree) queue[i]?.let(output::writeObject)
     }
 
     @Suppress("unused") // called via reflection by Java serialization
@@ -626,10 +632,6 @@ open class PriorityQueue<T>(
         private val Int.isOdd: Boolean get() = and(1) == 1
 
         private val Int.isEven: Boolean get() = and(1) == 0
-
-        private infix fun <E> Array<E>.copyFrom(src: Array<E>) {
-            src.copyInto(this)
-        }
 
         private infix fun IntArray.copyFrom(src: IntArray) {
             src.copyInto(this)
