@@ -18,22 +18,17 @@
 package com.github.penemue.keap
 
 import org.openjdk.jmh.annotations.*
-import org.openjdk.jmh.infra.Blackhole
 import java.util.*
 import java.util.concurrent.TimeUnit
 
 open class KeapQueueOrderedBenchmark : OrderedBenchmarkBase() {
 
-    override fun createQueue(): Queue<String> {
-        return PriorityQueue()
-    }
+    override fun createQueue(capacity: Int): Queue<String> = PriorityQueue(capacity)
 }
 
 open class JavaQueueOrderedBenchmark : OrderedBenchmarkBase() {
 
-    override fun createQueue(): Queue<String> {
-        return java.util.PriorityQueue()
-    }
+    override fun createQueue(capacity: Int): Queue<String> = java.util.PriorityQueue(capacity)
 }
 
 @State(Scope.Thread)
@@ -45,32 +40,21 @@ abstract class OrderedBenchmarkBase {
         private const val BATCH_SIZE = 1000
         // all the values have 18 digits, so the strings are ordered as the values
         private const val MIDDLE = 500000000000000000L
+
+        private fun element(value: Long) = "0000000000$value"
     }
 
+    // increasing elements are greater, and decreasing ones are less, than the middle ones
+    private val middleElements = List(PRIORITY_QUEUE_SIZE) { element(MIDDLE + it) }
+    private val increasingElements = Array(BATCH_SIZE) { element(MIDDLE + PRIORITY_QUEUE_SIZE + it) }
+    private val decreasingElements = Array(BATCH_SIZE) { element(MIDDLE - 1 - it) }
     private lateinit var queue: Queue<String>
-    private var increasingCounter = MIDDLE + PRIORITY_QUEUE_SIZE / 2
-    private var decreasingCounter = MIDDLE - PRIORITY_QUEUE_SIZE / 2
-    private lateinit var increasingElements: Array<String>
-    private lateinit var decreasingElements: Array<String>
     private var next = 0
 
-    @Setup
-    fun setupBenchmark() {
-        queue = createQueue()
-        // increasing elements are greater, and decreasing ones are less, than these
-        for (value in decreasingCounter until increasingCounter) {
-            queue.offer("0000000000$value")
-        }
-    }
-
-    // a batch of offer() calls starts with a queue of PRIORITY_QUEUE_SIZE elements
+    // a batch of offer() calls starts with a new queue of the middle elements that has room for the batch
     @Setup(Level.Iteration)
     fun setupIteration() {
-        while (queue.size > PRIORITY_QUEUE_SIZE) {
-            queue.poll()
-        }
-        increasingElements = Array(BATCH_SIZE) { "0000000000${++increasingCounter}" }
-        decreasingElements = Array(BATCH_SIZE) { "0000000000${--decreasingCounter}" }
+        queue = createQueue(PRIORITY_QUEUE_SIZE + BATCH_SIZE).apply { addAll(middleElements) }
         next = 0
     }
 
@@ -81,9 +65,7 @@ abstract class OrderedBenchmarkBase {
     @OperationsPerInvocation(BATCH_SIZE)
     @OutputTimeUnit(TimeUnit.NANOSECONDS)
     @Fork(4)
-    fun offerIncreasing(bh: Blackhole) {
-        bh.consume(queue.offer(increasingElements[next++]))
-    }
+    fun offerIncreasing() = queue.offer(increasingElements[next++])
 
     @Benchmark
     @BenchmarkMode(Mode.SingleShotTime)
@@ -92,9 +74,7 @@ abstract class OrderedBenchmarkBase {
     @OperationsPerInvocation(BATCH_SIZE)
     @OutputTimeUnit(TimeUnit.NANOSECONDS)
     @Fork(4)
-    fun offerDecreasing(bh: Blackhole) {
-        bh.consume(queue.offer(decreasingElements[next++]))
-    }
+    fun offerDecreasing() = queue.offer(decreasingElements[next++])
 
-    abstract fun createQueue(): Queue<String>
+    abstract fun createQueue(capacity: Int): Queue<String>
 }
