@@ -1,7 +1,6 @@
 # Keap
 
 [![Build](https://github.com/penemue/keap/actions/workflows/build.yml/badge.svg)](https://github.com/penemue/keap/actions/workflows/build.yml)
-[![Maven Central](https://img.shields.io/maven-central/v/com.github.penemue/keap.svg)](https://central.sonatype.com/artifact/com.github.penemue/keap)
 [![JitPack](https://jitpack.io/v/penemue/keap.svg)](https://jitpack.io/#penemue/keap)
 [![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](http://www.apache.org/licenses/LICENSE-2.0.html)
 [![Pure Kotlin](https://img.shields.io/badge/100%25-kotlin-orange.svg)](https://kotlinlang.org)
@@ -144,28 +143,6 @@ All other scores are nanoseconds per call, so lower is better.
 
 ## Download
 
-### Maven Central
-[![Maven Central](https://img.shields.io/maven-central/v/com.github.penemue/keap.svg)](https://central.sonatype.com/artifact/com.github.penemue/keap)
-
-Versions up to and including `0.3.0` are available from
-[Maven Central](https://central.sonatype.com/artifact/com.github.penemue/keap). Newer releases are published via
-JitPack (see below).
-
-```xml
-<!-- in Maven project -->
-<dependency>
-    <groupId>com.github.penemue</groupId>
-    <artifactId>keap</artifactId>
-    <version>0.3.0</version>
-</dependency>
-```
-```kotlin
-// in Gradle project (Kotlin DSL)
-dependencies {
-    implementation("com.github.penemue:keap:0.3.0")
-}
-```
-
 ### JitPack
 [![JitPack](https://jitpack.io/v/penemue/keap.svg)](https://jitpack.io/#penemue/keap)
 
@@ -194,6 +171,26 @@ dependencies {
     <artifactId>keap</artifactId>
     <version>0.4.1</version>
 </dependency>
+```
+
+### Maven Central
+Versions up to and including `0.3.0` are available from
+[Maven Central](https://central.sonatype.com/artifact/com.github.penemue/keap). Newer releases are published via
+JitPack (see above).
+
+```xml
+<!-- in Maven project -->
+<dependency>
+    <groupId>com.github.penemue</groupId>
+    <artifactId>keap</artifactId>
+    <version>0.3.0</version>
+</dependency>
+```
+```kotlin
+// in Gradle project (Kotlin DSL)
+dependencies {
+    implementation("com.github.penemue:keap:0.3.0")
+}
 ```
 
 ## Building from Source
