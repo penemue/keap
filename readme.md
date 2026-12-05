@@ -2,6 +2,7 @@
 
 [![Build](https://github.com/penemue/keap/actions/workflows/build.yml/badge.svg)](https://github.com/penemue/keap/actions/workflows/build.yml)
 [![JitPack](https://jitpack.io/v/penemue/keap.svg)](https://jitpack.io/#penemue/keap)
+[![Last Release](https://img.shields.io/github/release-date/penemue/keap.svg?logo=github)](https://github.com/penemue/keap/releases/latest)
 [![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](http://www.apache.org/licenses/LICENSE-2.0.html)
 [![Pure Kotlin](https://img.shields.io/badge/100%25-kotlin-orange.svg)](https://kotlinlang.org)
 
