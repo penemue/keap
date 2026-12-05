@@ -211,9 +211,9 @@ The 9 then lands in slot 6 and loses its first match to the 4. Six comparisons i
 
 ## Building the tree from scratch
 
-The tree is built from scratch by the constructor that takes a collection, after deserialization and after every
-compaction, whether in place, into a larger array or into a smaller one. In all these cases, the elements occupy the
-beginning of the array without holes. The build goes bottom up:
+The tree is built from scratch by the constructor that takes a collection, after deserialization, after every
+compaction, whether in place, into a larger array or into a smaller one, and when the tree is stale. The build goes
+bottom up:
 
 1. Put every pair in order: if the element in the odd slot is strictly less than its neighbour, swap them. That is one
    comparison per full pair.

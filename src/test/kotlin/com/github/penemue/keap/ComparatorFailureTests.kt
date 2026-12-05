@@ -60,6 +60,34 @@ class ComparatorFailureTests {
         }
     }
 
+    @Test
+    fun `removals after a failed rebuild keep the queue consistent`() {
+        for (n in 2..MAX_SIZE) {
+            for (start in 0 until n) {
+                val cmp = FailingComparator()
+                val queue = sparseQueueOf(n, cmp)
+                cmp.comparisonsLeft = 0
+                val failure = runCatching { queue.poll() }.exceptionOrNull()
+                if (failure !is ComparatorFailure) throw AssertionError("poll has not failed", failure)
+                cmp.comparisonsLeft = Int.MAX_VALUE
+
+                val iterator = queue.iterator()
+                repeat(start) { iterator.next() }
+                val removed = mutableListOf<Int>()
+                repeat(minOf(4, n - start)) {
+                    removed += iterator.next()
+                    iterator.remove()
+                }
+                val elements = (1..n).map { it * 4 } - removed
+
+                val context = "n = $n, removed $removed"
+                assertEquals(context, elements.size, queue.size)
+                assertEquals(context, elements.firstOrNull(), queue.peek())
+                assertEquals(context, elements, generateSequence { queue.poll() }.toList())
+            }
+        }
+    }
+
     /**
      * Runs [operation] on queues created by [create], with the comparator failing after 0, 1, 2, ...
      * comparisons, until the operation succeeds. After each failure, checks that the queue holds the same

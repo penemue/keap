@@ -334,8 +334,8 @@ open class PriorityQueue<T>(
 
     private fun indexOf(element: T) = queue.indexOfFirst { it != null && it == element }
 
+    // every node is visited: removals while the heap is stale can leave empty pairs anywhere in the queue
     private fun heapify() {
-        heap.fill(NIL)
         var i = heapSize
         for (j in i / 2 until i) {
             val minLeft = queueLeftChild(j)
@@ -346,16 +346,12 @@ open class PriorityQueue<T>(
             if (min(minRight, minRight + 1) == minRight + 1) {
                 swapNeighboursAt(minRight)
             }
-            val min = min(minLeft, minRight)
-            if (min == NIL) break
-            heap[j] = min
+            heap[j] = min(minLeft, minRight)
         }
         while (i > 1) {
             i /= 2
             for (j in i / 2 until i) {
-                val min = min(heap[j.leftChild], heap[j.rightChild])
-                if (min == NIL) break
-                heap[j] = min
+                heap[j] = min(heap[j.leftChild], heap[j.rightChild])
             }
         }
         least = elementAt(heap[0])
