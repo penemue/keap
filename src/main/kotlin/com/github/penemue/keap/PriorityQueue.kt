@@ -201,14 +201,16 @@ open class PriorityQueue<T>(
             } else {
                 queue[i - 1] = e
                 queue[i] = neighbour
-                siftUp(i - 1) {
+                undoOnFailure({
                     queue[i - 1] = neighbour
                     queue[i] = null
+                }) {
+                    siftUpDecreased(i - 1, i - 1)
                 }
             }
         } else {
             queue[i] = e
-            siftUp(i) { queue[i] = null }
+            undoOnFailure({ queue[i] = null }) { siftUpDecreased(i, NIL) }
         }
         nextFree = i + 1
         ++count
@@ -371,31 +373,64 @@ open class PriorityQueue<T>(
         heapStale = false
     }
 
-    // sifts up the element at index, and undoes the change of the queue if a comparison fails
-    private inline fun siftUp(index: Int, undo: () -> Unit) {
+    // runs the sift, and undoes the change of the queue if a comparison fails
+    private inline fun undoOnFailure(undo: () -> Unit, sift: () -> Unit) {
         try {
-            siftUp(index)
+            sift()
         } catch (t: Throwable) {
             undo()
             throw t
         }
     }
 
-    // if a comparison fails, the heap stays unchanged
-    private fun siftUp(index: Int) {
+    // sifts up the element at the even index, which has become the minimum of its pair and is less than the former
+    // minimum of the pair at oldPairMin, or NIL if the pair was empty; if a comparison fails, the heap stays unchanged
+    private fun siftUpDecreased(index: Int, oldPairMin: Int) {
         val i = queueParent(index)
-        updateHeapPath(i, min(queueLeftChild(i), queueRightChild(i)), index)
+        // a minimum of the node that came from the pair is greater than the element
+        val newMin = if (heap[i] == oldPairMin) index else min(queueLeftChild(i), queueRightChild(i))
+        updateDecreasedPath(i, newMin, index)
     }
 
     // writes newMin to heap[i] only after all comparisons on the path to the root have succeeded
-    private fun updateHeapPath(i: Int, newMin: Int, index: Int) {
+    private fun updateDecreasedPath(i: Int, newMin: Int, index: Int) {
         // an unchanged minimum of the node leaves the minimums of its ancestors unchanged as well
         if (newMin == heap[i] && newMin != index) return
         if (i > 0) {
             val parent = i.parent
-            val parentMin =
-                if (i == parent.leftChild) min(newMin, heap[parent.rightChild]) else min(heap[parent.leftChild], newMin)
-            updateHeapPath(parent, parentMin, index)
+            val parentMin = when {
+                // a minimum of the parent that came from the node is greater than the element
+                heap[parent] == heap[i] -> newMin
+                i == parent.leftChild -> min(newMin, heap[parent.rightChild])
+                else -> min(heap[parent.leftChild], newMin)
+            }
+            updateDecreasedPath(parent, parentMin, index)
+        }
+        heap[i] = newMin
+        if (i == 0) least = elementAt(newMin)
+    }
+
+    // updates the minimums of the nodes above the pair at the even index after the minimum of the pair has been
+    // removed; if a comparison fails, the heap stays unchanged
+    private fun siftUpIncreased(index: Int) {
+        val i = queueParent(index)
+        // a minimum of the node that did not come from the pair stays the minimum
+        if (heap[i] == index) updateIncreasedPath(i, min(queueLeftChild(i), queueRightChild(i)), index)
+    }
+
+    // writes newMin to heap[i] only after all comparisons on the path to the root have succeeded
+    private fun updateIncreasedPath(i: Int, newMin: Int, index: Int) {
+        if (i > 0) {
+            val parent = i.parent
+            // a minimum of the parent that did not come from the pair stays the minimum
+            if (heap[parent] == index) {
+                val parentMin = if (i == parent.leftChild) {
+                    min(newMin, heap[parent.rightChild])
+                } else {
+                    min(heap[parent.leftChild], newMin)
+                }
+                updateIncreasedPath(parent, parentMin, index)
+            }
         }
         heap[i] = newMin
         if (i == 0) least = elementAt(newMin)
@@ -433,9 +468,11 @@ open class PriorityQueue<T>(
         queue[i] = neighbour
         queue[i + 1] = null
         if (!heapStale) {
-            siftUp(i) {
+            undoOnFailure({
                 queue[i] = removed
                 queue[i + 1] = neighbour
+            }) {
+                siftUpIncreased(i)
             }
         }
         if (i == nextFree - 1) {

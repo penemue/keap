@@ -172,6 +172,28 @@ class PriorityQueueAuxTests {
     }
 
     @Test
+    fun `offering decreasing elements makes one comparison per offer`() {
+        val cmp = CountingComparator<Int>(naturalOrder())
+        val keap = PriorityQueue(cmp)
+        // the first offer to the empty queue makes no comparisons
+        (100000 downTo 1).forEach { keap.offer(it) }
+        assertEquals(100000 - 1, cmp.count)
+        assertEquals((1..100000).toList(), generateSequence { keap.poll() }.toList())
+    }
+
+    @Test
+    fun `removing an element that is not the minimum of its node makes no comparisons`() {
+        val cmp = CountingComparator<Int>(naturalOrder())
+        val keap = PriorityQueue(8, cmp)
+        (1..8).forEach { keap.offer(it) }
+        val comparisons = cmp.count
+        // the pair of 7 and 8 shares its parent with the pair of 5 and 6, which holds the minimum of the parent
+        keap.remove(7)
+        assertEquals(comparisons, cmp.count)
+        assertEquals(listOf(1, 2, 3, 4, 5, 6, 8), generateSequence { keap.poll() }.toList())
+    }
+
+    @Test
     fun `peek returns the least element after every operation`() {
         val rnd = Random(1)
         val keap = PriorityQueue<Int>()
