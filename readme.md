@@ -63,6 +63,8 @@ Performance summary of keap and binary heap (both array-backed) is as follows:
 </tr>
 </table>
 
+To learn how keap works under the hood, see [How Keap Works](docs/how-it-works.md).
+
 Here are two applications: a keap-based `PriorityQueue` as a replacement for `java.util.PriorityQueue` and the
 *Keapsort* sorting algorithm. Both might be useful in two cases:
 
