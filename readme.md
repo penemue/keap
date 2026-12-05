@@ -15,7 +15,7 @@ Keap is stable, that is, it keeps initial order of equal elements.
 It is faster than binary heap in terms of the number of comparisons. For any kind of input (random or ordered) of
 size `n`, the *heapify* procedure requires exactly `n - 1` comparisons. Binary heap reaches this number of
 comparisons only for ordered input. For random input, compared to binary heap, keap does approximately 1.9 times
-fewer comparisons to *heapify*, 1.45 times fewer to *offer*, and 1.8 times fewer to *poll*. However, an array-backed
+fewer comparisons to *heapify*, 1.5 times fewer to *offer*, and 1.8 times fewer to *poll*. However, an array-backed
 keap consumes 1.5 to 3 times more memory than an array-backed binary heap, about 2 times on average.
 
 Performance summary of keap and binary heap (both array-backed) is as follows:
