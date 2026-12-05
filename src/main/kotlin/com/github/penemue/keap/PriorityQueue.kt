@@ -382,54 +382,67 @@ open class PriorityQueue<T>(
     // sifts up the element at the even index, which has become the minimum of its pair and is less than the former
     // minimum of the pair at oldPairMin, or NIL if the pair was empty; if a comparison fails, the heap stays unchanged
     private fun siftUpDecreased(index: Int, oldPairMin: Int) {
-        val i = queueParent(index)
+        val start = queueParent(index)
         // a minimum of the node that came from the pair is greater than the element
-        val newMin = if (heap[i] == oldPairMin) index else min(queueLeftChild(i), queueRightChild(i))
-        updateDecreasedPath(i, newMin, index)
-    }
-
-    // writes newMin to heap[i] only after all comparisons on the path to the root have succeeded
-    private fun updateDecreasedPath(i: Int, newMin: Int, index: Int) {
-        // an unchanged minimum of the node leaves the minimums of its ancestors unchanged as well
-        if (newMin == heap[i] && newMin != index) return
-        if (i > 0) {
-            val parent = i.parent
-            val parentMin = when {
-                // a minimum of the parent that came from the node is greater than the element
-                heap[parent] == heap[i] -> newMin
-                i == parent.leftChild -> min(newMin, heap[parent.rightChild])
-                else -> min(heap[parent.leftChild], newMin)
+        if (heap[start] != oldPairMin && min(queueLeftChild(start), queueRightChild(start)) != index) return
+        // the element becomes the minimum of every node from start up to top, which is found before any write
+        var top = start
+        while (top > 0) {
+            val parent = top.parent
+            // a minimum of the parent that came from the node is greater than the element
+            if (heap[parent] != heap[top]) {
+                val parentMin = if (top == parent.leftChild) {
+                    min(index, heap[parent.rightChild])
+                } else {
+                    min(heap[parent.leftChild], index)
+                }
+                if (parentMin != index) break
             }
-            updateDecreasedPath(parent, parentMin, index)
+            top = parent
         }
-        heap[i] = newMin
-        if (i == 0) least = elementAt(newMin)
+        fillPath(start, top, index)
+        if (top == 0) least = queue[index]
     }
 
     // updates the minimums of the nodes above the pair at the even index after the minimum of the pair has been
     // removed; if a comparison fails, the heap stays unchanged
     private fun siftUpIncreased(index: Int) {
-        val i = queueParent(index)
+        val start = queueParent(index)
         // a minimum of the node that did not come from the pair stays the minimum
-        if (heap[i] == index) updateIncreasedPath(i, min(queueLeftChild(i), queueRightChild(i)), index)
-    }
-
-    // writes newMin to heap[i] only after all comparisons on the path to the root have succeeded
-    private fun updateIncreasedPath(i: Int, newMin: Int, index: Int) {
-        if (i > 0) {
-            val parent = i.parent
-            // a minimum of the parent that did not come from the pair stays the minimum
-            if (heap[parent] == index) {
-                val parentMin = if (i == parent.leftChild) {
+        if (heap[start] != index) return
+        // the nodes from start up to top have been updated, and their former minimum was index
+        var top = NIL
+        undoOnFailure({ if (top != NIL) fillPath(start, top, index) }) {
+            var i = start
+            var newMin = min(queueLeftChild(i), queueRightChild(i))
+            while (true) {
+                heap[i] = newMin
+                top = i
+                if (i == 0) {
+                    least = elementAt(newMin)
+                    return
+                }
+                val parent = i.parent
+                // a minimum of the parent that did not come from the pair stays the minimum
+                if (heap[parent] != index) return
+                newMin = if (i == parent.leftChild) {
                     min(newMin, heap[parent.rightChild])
                 } else {
                     min(heap[parent.leftChild], newMin)
                 }
-                updateIncreasedPath(parent, parentMin, index)
+                i = parent
             }
         }
-        heap[i] = newMin
-        if (i == 0) least = elementAt(newMin)
+    }
+
+    // writes the minimum to every node on the path from the node at start up to its ancestor at top
+    private fun fillPath(start: Int, top: Int, min: Int) {
+        var i = start
+        while (true) {
+            heap[i] = min
+            if (i == top) return
+            i = i.parent
+        }
     }
 
     // compaction precedes the removal of an element, so that a failed comparison does not lose the element
