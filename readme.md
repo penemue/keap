@@ -19,50 +19,14 @@ However, an array-backed keap consumes 1.5 to 3 times more memory than an array-
 average.
 
 Performance summary of keap and binary heap (both array-backed) is as follows:
-<table>
-<tr>
-<th></th>
-<th>Keap average</th>
-<th>Keap worst case</th>
-<th>Binary heap average</th>
-<th>Binary heap worst case</th>
-</tr>
-<tr>
-<td>Heapify</td>
-<td>exactly <i>n - 1</i></td>
-<td>exactly <i>n - 1</i></td>
-<td><i>Θ</i>(<i>n</i>)</td>
-<td><i>Θ</i>(<i>n</i>)</td>
-</tr>
-<tr>
-<td>Peek</td>
-<td><i>Θ</i>(1)</td>
-<td><i>Θ</i>(1)</td>
-<td><i>Θ</i>(1)</td>
-<td><i>Θ</i>(1)</td>
-</tr>
-<tr>
-<td>Poll</td>
-<td><i>Θ</i>(log <i>n</i>)</td>
-<td><i>Θ</i>(log <i>n</i>)</td>
-<td><i>Θ</i>(log <i>n</i>)</td>
-<td><i>Θ</i>(log <i>n</i>)</td>
-</tr>
-<tr>
-<td>Offer</td>
-<td><i>Θ</i>(1)</td>
-<td><i>Θ</i>(log <i>n</i>)</td>
-<td><i>Θ</i>(1)</td>
-<td><i>Θ</i>(log <i>n</i>)</td>
-</tr>
-<tr>
-<td>Memory used</td>
-<td><i>Θ</i>(<i>n</i>)</td>
-<td><i>Θ(<i>n</i>)</i></td>
-<td>exactly <i>n</i></td>
-<td>exactly <i>n</i></td>
-</tr>
-</table>
+
+|             | Keap average    | Keap worst case | Binary heap average | Binary heap worst case |
+|-------------|-----------------|-----------------|---------------------|------------------------|
+| Heapify     | exactly *n - 1* | exactly *n - 1* | *Θ*(*n*)            | *Θ*(*n*)               |
+| Peek        | *Θ*(1)          | *Θ*(1)          | *Θ*(1)              | *Θ*(1)                 |
+| Poll        | *Θ*(log *n*)    | *Θ*(log *n*)    | *Θ*(log *n*)        | *Θ*(log *n*)           |
+| Offer       | *Θ*(1)          | *Θ*(log *n*)    | *Θ*(1)              | *Θ*(log *n*)           |
+| Memory used | *Θ*(*n*)        | *Θ*(*n*)        | exactly *n*         | exactly *n*            |
 
 To learn how keap works under the hood, see [How Keap Works](docs/how-it-works.md).
 
