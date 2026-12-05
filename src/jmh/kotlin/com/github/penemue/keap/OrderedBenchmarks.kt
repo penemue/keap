@@ -51,6 +51,11 @@ abstract class OrderedBenchmarkBase {
     private lateinit var queue: Queue<String>
     private var next = 0
 
+    @Setup
+    fun setupBenchmark() {
+        warmUp(createQueue(PRIORITY_QUEUE_SIZE))
+    }
+
     // a batch of offer() calls starts with a new queue of the middle elements that has room for the batch
     @Setup(Level.Iteration)
     fun setupIteration() {
