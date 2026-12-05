@@ -92,46 +92,55 @@ Like Heapsort, Keapsort does not seem to parallelize well.
 
 ## Benchmarks
 The [JMH Gradle Plugin](https://github.com/melix/jmh-gradle-plugin) (plugin id `me.champeau.jmh`) is used to build
-and run benchmarks. The benchmark scores below are historical, originally captured on a PC running Windows 7 with
-an Intel(R) Core(TM) i7-3770 3.4 GHz CPU and 64-bit JRE 1.8.0_112-b15 with java parameters `-Xms1g -Xmx1g`.
-To get results in your environment, run:
+and run benchmarks. The benchmark scores below were captured on an Apple M4 Pro CPU running macOS 15.8 with
+OpenJDK 26.0.2.1 and java parameters `-Xms1g -Xmx1g`. To get results in your environment, run:
 
     ./gradlew clean jar jmh
 
-For both `java.util.PriorityQueue` and the keap-based PriorityQueue, there are two types of benchmarks:
+For both `java.util.PriorityQueue` and the keap-based PriorityQueue, there are three types of benchmarks. The queue
+elements are strings about 30 characters long with a constant 10-character prefix, and the queue size is 10000.
 
  1. Benchmarks measuring operations on random elements: *heapify* (building the queue from a collection), *offer*,
- *peek*, and *poll*. The queue elements are random strings about 30 characters long with a constant 10-character
- prefix. The queue size is 10000.
+ and *poll*. Each batch of 1000 *offer* or *poll* calls starts with a copy of a queue of random elements.
  1. Benchmarks measuring offering of ordered elements: *offerIncreasing* (successively increasing elements) and
- *offerDecreasing* (successively decreasing elements). The queue elements are strings about 30 characters long
- with a constant 10-character prefix. The queue size is 10000.
+ *offerDecreasing* (successively decreasing elements). Each batch of 1000 calls starts with a new queue, and the
+ offered elements are greater or less, respectively, than its elements.
+ 1. The *peek* benchmark measuring the latency of *peek*. It follows a chain of 32 queues in which the least element
+ of each queue names the next queue to peek, so the calls do not overlap.
+
+Before the measurement, every benchmark runs a random mix of *offer*, *poll*, and *peek* calls, so the JIT compiler
+profiles a mixed workload rather than the measured operation alone.
 
 Results grouped for easy review are as follows. Building the queue from collections of random elements:
 ```
-Benchmark                                   Mode  Cnt   Score   Error   Units
-JavaQueueRandomBenchmark.heapify           thrpt   20   1.810 ± 0.039  ops/ms
-KeapQueueRandomBenchmark.heapify           thrpt   20   3.487 ± 0.013  ops/ms
+Benchmark                                   Mode  Cnt    Score   Error   Units
+JavaQueueRandomBenchmark.heapify           thrpt   20    7.572 ± 0.055  ops/ms
+KeapQueueRandomBenchmark.heapify           thrpt   20   14.646 ± 0.438  ops/ms
 ```
-Basic queue operations with random elements:
+Offering and polling random elements:
 ```
-Benchmark                                   Mode  Cnt   Score   Error   Units
-JavaQueueRandomBenchmark.offer             thrpt   20   3.649 ± 0.041  ops/us
-JavaQueueRandomBenchmark.peek              thrpt   20  79.458 ± 0.626  ops/us
-JavaQueueRandomBenchmark.poll              thrpt   20   4.250 ± 0.070  ops/us
-KeapQueueRandomBenchmark.offer             thrpt   20   3.727 ± 0.073  ops/us
-KeapQueueRandomBenchmark.peek              thrpt   20  84.371 ± 0.499  ops/us
-KeapQueueRandomBenchmark.poll              thrpt   20  11.993 ± 0.239  ops/us
+Benchmark                                   Mode  Cnt    Score   Error   Units
+JavaQueueRandomBenchmark.offer                ss  800   22.266 ± 0.478   ns/op
+JavaQueueRandomBenchmark.poll                 ss  800  168.947 ± 2.100   ns/op
+KeapQueueRandomBenchmark.offer                ss  800   20.121 ± 0.381   ns/op
+KeapQueueRandomBenchmark.poll                 ss  800  155.129 ± 4.484   ns/op
+```
+Peeking at the least element:
+```
+Benchmark                                   Mode  Cnt    Score   Error   Units
+JavaQueuePeekBenchmark.peek                thrpt   20  136.057 ± 5.726  ops/us
+KeapQueuePeekBenchmark.peek                thrpt   20  176.008 ± 5.090  ops/us
 ```
 Offering ordered elements:
 ```
-Benchmark                                   Mode  Cnt   Score   Error   Units
-JavaQueueOrderedBenchmark.offerDecreasing  thrpt   20   5.432 ± 0.177  ops/us
-JavaQueueOrderedBenchmark.offerIncreasing  thrpt   20  30.795 ± 0.588  ops/us
-KeapQueueOrderedBenchmark.offerDecreasing  thrpt   20   7.959 ± 0.033  ops/us
-KeapQueueOrderedBenchmark.offerIncreasing  thrpt   20   8.860 ± 0.044  ops/us
+Benchmark                                   Mode  Cnt    Score   Error   Units
+JavaQueueOrderedBenchmark.offerDecreasing     ss  800   42.314 ± 0.939   ns/op
+JavaQueueOrderedBenchmark.offerIncreasing     ss  800    4.370 ± 0.120   ns/op
+KeapQueueOrderedBenchmark.offerDecreasing     ss  800   30.930 ± 0.450   ns/op
+KeapQueueOrderedBenchmark.offerIncreasing     ss  800    7.753 ± 0.209   ns/op
 ```
-The scores above are operations per microsecond, or per millisecond for *heapify*. Higher is better.
+The *heapify* and *peek* scores are operations per millisecond and per microsecond, respectively, so higher is better.
+All other scores are nanoseconds per call, so lower is better.
 
 ## Download
 
