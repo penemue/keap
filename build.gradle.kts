@@ -12,7 +12,7 @@ plugins {
 }
 
 group = "com.github.penemue"
-version = (findProperty("keapVersion") as String?) ?: "0.4.1"
+version = (findProperty("keapVersion") as String?) ?: "0.5.0"
 
 val isSnapshot = version.toString().endsWith("SNAPSHOT")
 val mavenPublishUrl = (findProperty("mavenPublishUrl") as String?) ?: ""

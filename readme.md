@@ -125,7 +125,7 @@ repositories {
     maven(url = "https://jitpack.io")
 }
 dependencies {
-    implementation("com.github.penemue:keap:0.4.1")
+    implementation("com.github.penemue:keap:0.5.0")
 }
 ```
 ```xml
@@ -139,7 +139,7 @@ dependencies {
 <dependency>
     <groupId>com.github.penemue</groupId>
     <artifactId>keap</artifactId>
-    <version>0.4.1</version>
+    <version>0.5.0</version>
 </dependency>
 ```
 
