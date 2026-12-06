@@ -83,30 +83,30 @@ profiles a mixed workload rather than the measured operation alone.
 Results grouped for easy review are as follows. Building the queue from collections of random elements:
 ```
 Benchmark                                   Mode  Cnt    Score   Error   Units
-JavaQueueRandomBenchmark.heapify           thrpt   20    7.572 ± 0.055  ops/ms
-KeapQueueRandomBenchmark.heapify           thrpt   20   14.646 ± 0.438  ops/ms
+JavaQueueRandomBenchmark.heapify           thrpt   20    6.747 ± 0.058  ops/ms
+KeapQueueRandomBenchmark.heapify           thrpt   20   14.762 ± 0.502  ops/ms
 ```
 Offering and polling random elements:
 ```
 Benchmark                                   Mode  Cnt    Score   Error   Units
-JavaQueueRandomBenchmark.offer                ss  800   22.266 ± 0.478   ns/op
-JavaQueueRandomBenchmark.poll                 ss  800  168.947 ± 2.100   ns/op
-KeapQueueRandomBenchmark.offer                ss  800   20.121 ± 0.381   ns/op
-KeapQueueRandomBenchmark.poll                 ss  800  155.129 ± 4.484   ns/op
+JavaQueueRandomBenchmark.offer                ss  800   24.677 ± 0.806   ns/op
+JavaQueueRandomBenchmark.poll                 ss  800  162.552 ± 2.361   ns/op
+KeapQueueRandomBenchmark.offer                ss  800   22.578 ± 0.913   ns/op
+KeapQueueRandomBenchmark.poll                 ss  800  141.829 ± 1.979   ns/op
 ```
 Peeking at the least element:
 ```
 Benchmark                                   Mode  Cnt    Score   Error   Units
-JavaQueuePeekBenchmark.peek                thrpt   20  136.057 ± 5.726  ops/us
-KeapQueuePeekBenchmark.peek                thrpt   20  176.008 ± 5.090  ops/us
+JavaQueuePeekBenchmark.peek                thrpt   20  114.353 ± 3.907  ops/us
+KeapQueuePeekBenchmark.peek                thrpt   20  168.725 ± 2.535  ops/us
 ```
 Offering ordered elements:
 ```
 Benchmark                                   Mode  Cnt    Score   Error   Units
-JavaQueueOrderedBenchmark.offerDecreasing     ss  800   42.314 ± 0.939   ns/op
-JavaQueueOrderedBenchmark.offerIncreasing     ss  800    4.370 ± 0.120   ns/op
-KeapQueueOrderedBenchmark.offerDecreasing     ss  800   30.930 ± 0.450   ns/op
-KeapQueueOrderedBenchmark.offerIncreasing     ss  800    7.753 ± 0.209   ns/op
+JavaQueueOrderedBenchmark.offerDecreasing     ss  800   42.826 ± 1.381   ns/op
+JavaQueueOrderedBenchmark.offerIncreasing     ss  800    5.091 ± 0.216   ns/op
+KeapQueueOrderedBenchmark.offerDecreasing     ss  800   25.425 ± 0.514   ns/op
+KeapQueueOrderedBenchmark.offerIncreasing     ss  800    6.929 ± 0.234   ns/op
 ```
 The *heapify* and *peek* scores are operations per millisecond and per microsecond, respectively, so higher is better.
 All other scores are nanoseconds per call, so lower is better.
