@@ -21,9 +21,98 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 
 inline fun <reified T> Collection<T>.jvmSort(cmp: Comparator<in T>): Array<T> {
     return toTypedArray().apply { sortWith(cmp) }
+}
+
+/**
+ * Pivot selection of [quickSort].
+ */
+enum class QuickSortPivot {
+    /**
+     * A random element of the range.
+     */
+    RANDOM,
+
+    /**
+     * The median of the first, the middle and the last elements of the range. Ranges of at most
+     * [INSERTION_SORT_THRESHOLD] elements are sorted by insertion sort.
+     */
+    MEDIAN_OF_THREE,
+}
+
+private const val INSERTION_SORT_THRESHOLD = 16
+
+/**
+ * Sorts this array by Quicksort with Hoare partitioning. The random pivot generator is seeded with the array size.
+ */
+fun <T> Array<T>.quickSort(cmp: Comparator<in T>, pivot: QuickSortPivot) {
+    val random = Random(size)
+    fun sort(from: Int, to: Int) {
+        var lo = from
+        var hi = to
+        while (lo < hi) {
+            if (pivot == QuickSortPivot.MEDIAN_OF_THREE && hi - lo < INSERTION_SORT_THRESHOLD) {
+                insertionSort(lo, hi, cmp)
+                return
+            }
+            val p = this[
+                when (pivot) {
+                    QuickSortPivot.RANDOM -> random.nextInt(lo, hi + 1)
+                    QuickSortPivot.MEDIAN_OF_THREE -> medianOfThree(lo, (lo + hi) ushr 1, hi, cmp)
+                }
+            ]
+            var i = lo
+            var j = hi
+            while (i <= j) {
+                while (cmp.compare(this[i], p) < 0) ++i
+                while (cmp.compare(this[j], p) > 0) --j
+                if (i <= j) swap(i++, j--)
+            }
+            // recursion into the smaller part bounds the stack depth by log2(size)
+            if (j - lo < hi - i) {
+                sort(lo, j)
+                lo = i
+            } else {
+                sort(i, hi)
+                hi = j
+            }
+        }
+    }
+    sort(0, lastIndex)
+}
+
+private fun <T> Array<T>.insertionSort(from: Int, to: Int, cmp: Comparator<in T>) {
+    for (i in from + 1..to) {
+        var j = i
+        while (j > from && cmp.compare(this[j - 1], this[j]) > 0) {
+            swap(j, j - 1)
+            --j
+        }
+    }
+}
+
+private fun <T> Array<T>.medianOfThree(a: Int, b: Int, c: Int, cmp: Comparator<in T>): Int =
+    if (cmp.compare(this[a], this[b]) < 0) {
+        when {
+            cmp.compare(this[b], this[c]) < 0 -> b
+            cmp.compare(this[a], this[c]) < 0 -> c
+            else -> a
+        }
+    } else {
+        when {
+            cmp.compare(this[b], this[c]) > 0 -> b
+            cmp.compare(this[a], this[c]) > 0 -> c
+            else -> a
+        }
+    }
+
+private fun <T> Array<T>.swap(i: Int, j: Int) {
+    val t = this[i]
+    this[i] = this[j]
+    this[j] = t
 }
 
 inline fun <reified T> Iterable<T>.keapSortIterable(cmp: Comparator<in T>): Array<T> {
@@ -79,6 +168,16 @@ class SortsTest {
         testSort(sortName, 100000) { collection, cmp -> collection.jvmSort(cmp) }
         testSort(sortName, 1000000) { collection, cmp -> collection.jvmSort(cmp) }
         testSort(sortName, 2000000) { collection, cmp -> collection.jvmSort(cmp) }
+    }
+
+    @Test
+    fun `quickSort sorts random strings as a baseline`() {
+        for (pivot in QuickSortPivot.entries) {
+            val sortName = "quickSort (${pivot.name.lowercase().replace('_', ' ')} pivot)"
+            for (size in listOf(1000, 10000, 100000, 1000000, 2000000)) {
+                testSort(sortName, size) { collection, cmp -> collection.toTypedArray().apply { quickSort(cmp, pivot) } }
+            }
+        }
     }
 
     companion object {
