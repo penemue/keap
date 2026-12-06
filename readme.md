@@ -15,7 +15,7 @@ Keap is stable, that is, it keeps initial order of equal elements.
 It is faster than binary heap in terms of the number of comparisons. For any kind of input (random or ordered) of
 size `n`, the *heapify* procedure requires exactly `n - 1` comparisons. Binary heap reaches this number of
 comparisons only for favourable input, such as ordered input. For random input, compared to binary heap, keap does
-approximately 1.9 times fewer comparisons to *heapify*, 1.5 times fewer to *offer*, and 1.8 times fewer to *poll*.
+approximately 1.9 times fewer comparisons to *heapify*, 1.5 times fewer to *offer*, and 1.9 times fewer to *poll*.
 However, an array-backed keap consumes 1.5 to 3 times more memory than an array-backed binary heap, about 2 times on
 average.
 
@@ -48,9 +48,11 @@ an in-place version.
 
 Like Heapsort, Keapsort produces its first output after [Θ](https://en.wikipedia.org/wiki/Big_O_notation)(*n*)
 comparisons. For Keapsort, the least element is known after exactly `n - 1` comparisons. To sort random input
-completely, Keapsort does almost half as many comparisons as Heapsort, roughly 1% fewer than
-[Mergesort](https://en.wikipedia.org/wiki/Merge_sort), and 1–2% more than
-[Timsort](https://en.wikipedia.org/wiki/Timsort).
+completely, Keapsort does about half as many comparisons as Heapsort, and about as many as
+[Mergesort](https://en.wikipedia.org/wiki/Merge_sort) and [Timsort](https://en.wikipedia.org/wiki/Timsort): within 3%
+of either, depending on the input size. [Quicksort](https://en.wikipedia.org/wiki/Quicksort) does 25% to 60% more
+comparisons than Keapsort on random input, depending on how it chooses pivots, and 1.5 to 2 times more on ordered
+input.
 
 Like Heapsort, Keapsort is not a modern-CPU-friendly algorithm because it has poor data-cache performance.
 
@@ -170,8 +172,6 @@ JDK 17+, and JDK 8 for the tests is downloaded automatically. To build the proje
     ./gradlew
 
 ## ToDo
-
-- Compare Keapsort to [Quicksort](https://en.wikipedia.org/wiki/Quicksort).
 
 - A tree-backed version of keap could be exposed as an immutable/persistent/lock-free heap data structure.
 In addition, it could support a heap-merge operation in

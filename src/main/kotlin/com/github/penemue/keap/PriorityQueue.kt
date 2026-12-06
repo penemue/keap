@@ -51,7 +51,7 @@ fun <T> PriorityQueue<T>.copyOf() = PriorityQueue(this)
  *
  * Better performance means that the priority queue almost always performs fewer comparisons of its elements.
  * For random input, compared to `java.util.PriorityQueue`, the priority queue performs approximately 1.9 times
- * fewer comparisons to [heapify][keapify], 1.5 times fewer comparisons to [offer], and 1.8 times fewer
+ * fewer comparisons to [heapify][keapify], 1.5 times fewer comparisons to [offer], and 1.9 times fewer
  * comparisons to [poll]. However, it requires 1.5-3 times more memory than `java.util.PriorityQueue`,
  * about 2 times on average.
  *
